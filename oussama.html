@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>محول الدرهم ↔ الريال المغربي</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="description" content="محول بسيط بين الدرهم المغربي (MAD) والريال المغربي (1 درهم = 20 ريال)">
+  <link rel="icon" href="icon.png">
+  <style>
+    :root{
+      --bg:#0a0a0a;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --brand:#2563eb;
+      --brand-600:#1d4ed8;
+      --ok:#10b981;
+      --warn:#f59e0b;
+      --shadow:0 16px 50px rgba(0,0,0,.15);
+      --radius:20px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#0b0c0f;
+        --card:#1a1c20;
+        --text:#e5e7eb;
+        --muted:#9aa1ad;
+        --brand:#3b82f6;
+        --brand-600:#2563eb;
+        --shadow:0 16px 50px rgba(0,0,0,.5);
+      }
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;place-items:center;background:linear-gradient(135deg,#1e3a8a,#9333ea);font-family: system-ui, -apple-system, Segoe UI, Roboto, Tajawal, Noto Kufi Arabic, Arial, sans-serif;color:var(--text);transition:background .3s,color .3s}
+    body.dark{background:linear-gradient(135deg,#111827,#1f2937);color:#e5e7eb;}
+    .card{width:min(700px, 94vw);background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;animation: fadeIn 0.6s ease;transition:background .3s,color .3s}
+    body.dark .card{background:#1a1c20;color:#e5e7eb;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    h1{font-size:22px;margin:0;font-weight:800;color:var(--brand)}
+    .muted{color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+    .field{padding:16px;border:1px solid rgba(125,125,125,.2);border-radius:18px;background:rgba(0,0,0,0.02)}
+    .label{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .label b{font-size:15px}
+    .input-wrap{display:flex;align-items:center;gap:10px}
+    .input{flex:1;min-width:0;padding:14px;border:1px solid rgba(125,125,125,.3);border-radius:14px;font-size:18px;text-align:center;background:transparent;color:inherit;transition:border .2s}
+    .input:focus{outline:none;border-color:var(--brand)}
+    .unit{white-space:nowrap;font-weight:700;font-size:14px;opacity:.9}
+    .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;font-weight:700;transition:all .2s}
+    .primary{background:var(--brand);color:white}.primary:hover{background:var(--brand-600)}
+    .ghost{background:transparent;border:1px solid rgba(125,125,125,.35);color:inherit}.ghost:hover{border-color:rgba(125,125,125,.6);transform:translateY(-2px)}
+    .ok{background:var(--ok);color:#00150e}.warn{background:var(--warn);color:#1b1100}
+    .rate{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.rate input{width:100px}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .totals{margin-top:10px;font-weight:800;text-align:center;font-size:17px;color:var(--brand)}
+    .footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:20px}
+    .credits{font-size:12px;color:var(--muted)}
+    .copyright{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+  </style>
+</head>
+<body>
+  <main class="card" role="application" aria-label="محول الدرهم والريال">
+    <header>
+      <div>
+        <h1>محول الدرهم ↔ الريال المغربي</h1>
+        <div class="muted">قاعدة افتراضية: 1 درهم = 20 ريال</div>
+      </div>
+      <div>
+        <button id="darkMode" class="ghost" title="تبديل الوضع الليلي">🌙</button>
+        <button id="swap" class="ghost" title="تبديل الحقول">⇄</button>
+      </div>
+    </header>
+
+    <section class="grid" id="form">
+      <div class="field" id="madField">
+        <div class="label"><b>المبلغ بالدرهم المغربي (MAD)</b><span class="unit">درهم</span></div>
+        <div class="input-wrap">
+          <input id="mad" class="input" inputmode="decimal" autocomplete="off" placeholder="مثال: 1000" aria-label="المبلغ بالدرهم" />
+        </div>
+        <div class="row presets" aria-label="قيم سريعة">
+          <button class="ghost preset" data-v="50">50</button>
+          <button class="ghost preset" data-v="100">100</button>
+          <button class="ghost preset" data-v="200">200</button>
+          <button class="ghost preset" data-v="500">500</button>
+          <button class="ghost preset" data-v="1000">1000</button>
+        </div>
+      </div>
+
+      <div class="field" id="ryalField">
+        <div class="label"><b>القيمة بالريال المغربي</b><span class="unit">ريال</span></div>
+        <div class="input-wrap">
+          <input id="ryal" class="input" inputmode="decimal" autocomplete="off" placeholder="ستظهر تلقائيًا" aria-label="القيمة بالريال" />
+        </div>
+        <div class="hint">يمكنك الكتابة هنا أيضًا وسيُحسب الدرهم تلقائيًا.</div>
+      </div>
+    </section>
+
+    <div class="row" style="margin-top:14px">
+      <button id="copyBtn" class="primary" title="نسخ النتيجة">نسخ النتيجة</button>
+      <button id="clearBtn" class="ghost" title="تصفير">تصفير</button>
+      <div class="rate" title="يمكن تعديل سعر التحويل إن رغبت">
+        <span class="muted">معدل التحويل</span>
+        <input id="rate" class="input" type="number" step="0.01" value="20" aria-label="معدل التحويل" />
+        <span class="muted">ريال لكل درهم</span>
+      </div>
+    </div>
+
+    <div id="totals" class="totals" aria-live="polite"></div>
+
+    <div class="footer">
+      <span class="credits">يعمل بدون إنترنت — HTML/CSS/JS فقط</span>
+      <button id="shareBtn" class="ghost" title="مشاركة">مشاركة</button>
+    </div>
+    <div class="copyright">© جميع الحقوق محفوظة — OUSSAMA JAOUANE</div>
+  </main>
+
+  <script>
+    if('serviceWorker' in navigator){navigator.serviceWorker.register('service-worker.js');}
+    const body = document.body;
+    document.getElementById('darkMode').addEventListener('click', ()=>{body.classList.toggle('dark')});
+
+    const toArabicDigits = n => Number.isFinite(n) ? n.toLocaleString('ar-MA') : '';
+    const normalize = (str='') => {
+      const map = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','٫':'.',',':'',' ':'','\u066B':'.'};
+      return String(str).replace(/[٠-٩٫,\u066B\s]/g, ch => map[ch] ?? ch);
+    };
+
+    const madInput = document.getElementById('mad');
+    const ryalInput = document.getElementById('ryal');
+    const rateInput = document.getElementById('rate');
+    const totals = document.getElementById('totals');
+
+    let lock = false;
+    function parseNum(val){const x = parseFloat(normalize(val)); return Number.isFinite(x) ? x : NaN;}
+    function formatIntLike(n){if(!Number.isFinite(n)) return ''; return Math.round(n).toLocaleString('ar-MA');}
+    function formatMoney(n){if(!Number.isFinite(n)) return ''; return n.toLocaleString('ar-MA',{minimumFractionDigits:2, maximumFractionDigits:2});}
+
+    function computeFromMAD(){if(lock) return; lock = true; const mad=parseNum(madInput.value); const rate=parseNum(rateInput.value)||20; if(Number.isFinite(mad)){const ry=mad*rate; ryalInput.value=formatIntLike(ry); totals.textContent=`${formatMoney(mad)} درهم = ${formatIntLike(ry)} ريال (بمعدل ${rate} ريال/درهم)`;} else {ryalInput.value=''; totals.textContent='';} lock=false;}
+    function computeFromRyal(){if(lock) return; lock=true; const ry=parseNum(ryalInput.value); const rate=parseNum(rateInput.value)||20; if(Number.isFinite(ry)){const mad=ry/rate; madInput.value=formatMoney(mad); totals.textContent=`${formatMoney(mad)} درهم = ${formatIntLike(ry)} ريال (بمعدل ${rate} ريال/درهم)`;} else {madInput.value=''; totals.textContent='';} lock=false;}
+
+    madInput.addEventListener('input',computeFromMAD);
+    ryalInput.addEventListener('input',computeFromRyal);
+    rateInput.addEventListener('input',()=>{if(document.activeElement===ryalInput) computeFromRyal(); else computeFromMAD();});
+
+    document.querySelectorAll('.preset').forEach(btn=>{btn.addEventListener('click',()=>{madInput.value=btn.dataset.v; computeFromMAD(); madInput.focus();})});
+    document.getElementById('swap').addEventListener('click',()=>{const a=madInput.value; madInput.value=ryalInput.value; ryalInput.value=a;if(document.activeElement===ryalInput) computeFromRyal(); else computeFromMAD();});
+    document.getElementById('clearBtn').addEventListener('click',()=>{madInput.value=''; ryalInput.value=''; totals.textContent=''; madInput.focus();});
+    document.getElementById('copyBtn').addEventListener('click',async()=>{const text=totals.textContent.trim(); if(!text) return; try{await navigator.clipboard.writeText(text); toast('✔ تم النسخ');}catch{toast('⚠ لم يتم النسخ');}});
+    document.getElementById('shareBtn').addEventListener('click',async()=>{const text=totals.textContent.trim(); if(!text) return; if(navigator.share){try{await navigator.share({text});}catch(_){} }else{try{await navigator.clipboard.writeText(text); toast('تم النسخ للمشاركة');}catch{}}});
+
+    const toast=msg=>{const t=document.createElement('div'); t.textContent=msg; t.style.cssText=`position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:20px;background:var(--card);color:var(--text);border:1px solid rgba(125,125,125,.35);padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);z-index:9999;`; document.body.appendChild(t); setTimeout(()=>t.remove(),1500);};
+    [madInput,ryalInput,rateInput].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter') document.getElementById('copyBtn').click();}));
+
+    madInput.value='1000'; computeFromMAD();
+  </script>
+</body>
+</html>
